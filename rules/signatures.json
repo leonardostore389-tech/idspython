@@ -1,0 +1,122 @@
+[
+  {
+    "name": "SQL_INJECTION_UNION",
+    "description": "Intento de inyección SQL usando UNION",
+    "pattern": "union.*select",
+    "severity": "HIGH",
+    "enabled": true,
+    "category": "web_attack"
+  },
+  {
+    "name": "SQL_INJECTION_OR",
+    "description": "Inyección SQL usando OR",
+    "pattern": "(or|and)\\s+\\d+\\s*=\\s*\\d+",
+    "severity": "HIGH",
+    "enabled": true,
+    "category": "web_attack"
+  },
+  {
+    "name": "XSS_SCRIPT_TAG",
+    "description": "Intento de XSS con tag script",
+    "pattern": "<script[^>]*>",
+    "severity": "MEDIUM",
+    "enabled": true,
+    "category": "web_attack"
+  },
+  {
+    "name": "XSS_EVENT_HANDLER",
+    "description": "XSS usando event handlers",
+    "pattern": "on(error|load|click|mouse)\\s*=",
+    "severity": "MEDIUM",
+    "enabled": true,
+    "category": "web_attack"
+  },
+  {
+    "name": "COMMAND_INJECTION",
+    "description": "Intento de inyección de comandos",
+    "pattern": "(;|\\||&&|`)\\s*(cat|ls|pwd|whoami|wget|curl)",
+    "severity": "CRITICAL",
+    "enabled": true,
+    "category": "command_injection"
+  },
+  {
+    "name": "DIRECTORY_TRAVERSAL",
+    "description": "Intento de directory traversal",
+    "pattern": "\\.\\./|\\.\\.\\.\\\\",
+    "severity": "HIGH",
+    "enabled": true,
+    "category": "path_traversal"
+  },
+  {
+    "name": "LFI_ATTEMPT",
+    "description": "Local File Inclusion",
+    "pattern": "file://|php://|/etc/passwd",
+    "severity": "HIGH",
+    "enabled": true,
+    "category": "file_inclusion"
+  },
+  {
+    "name": "SHELLSHOCK",
+    "description": "Intento de explotación Shellshock",
+    "pattern": "\\(\\)\\s*\\{\\s*:;\\s*\\}",
+    "severity": "CRITICAL",
+    "enabled": true,
+    "category": "exploit"
+  },
+  {
+    "name": "MALICIOUS_USER_AGENT",
+    "description": "User-Agent sospechoso de scanner",
+    "pattern": "(nikto|nmap|sqlmap|metasploit|burp|nessus)",
+    "severity": "MEDIUM",
+    "enabled": true,
+    "category": "reconnaissance"
+  },
+  {
+    "name": "PASSWORD_IN_URL",
+    "description": "Contraseña en URL (posible ataque)",
+    "pattern": "(password|passwd|pwd)=",
+    "severity": "LOW",
+    "enabled": true,
+    "category": "info_disclosure"
+  },
+  {
+    "name": "KNOWN_EXPLOIT_PATHS",
+    "description": "Rutas de exploits conocidos",
+    "pattern": "(/admin|/phpmyadmin|/wp-admin|/admin\\.php|\\.git/config)",
+    "severity": "MEDIUM",
+    "enabled": true,
+    "category": "reconnaissance"
+  },
+  {
+    "name": "LDAP_INJECTION",
+    "description": "Intento de inyección LDAP",
+    "pattern": "(\\*|\\(|\\)|&|\\|)(cn=|ou=|dc=)",
+    "severity": "HIGH",
+    "enabled": true,
+    "category": "injection"
+  },
+  {
+    "name": "XML_INJECTION",
+    "description": "Intento de inyección XML/XXE",
+    "pattern": "<!ENTITY|<!DOCTYPE|SYSTEM\\s+\"file:",
+    "severity": "HIGH",
+    "enabled": true,
+    "category": "injection"
+  },
+  {
+    "name": "REVERSE_SHELL",
+    "description": "Intento de reverse shell",
+    "pattern": "(bash\\s+-i|nc\\s+-e|/bin/sh|python.*socket)",
+    "severity": "CRITICAL",
+    "enabled": true,
+    "category": "backdoor"
+  },
+  {
+    "name": "SENSITIVE_FILE_ACCESS",
+    "description": "Acceso a archivos sensibles",
+    "pattern": "(/etc/shadow|/etc/passwd|\\.htaccess|web\\.config)",
+    "severity": "HIGH",
+    "enabled": true,
+    "category": "info_disclosure"
+  }
+]

@@ -1,0 +1,43 @@
+# Dependencias del Sistema IDS
+# Network Intrusion Detection System Requirements
+
+# Core Dependencies
+scapy==2.5.0              # Captura y análisis de paquetes
+pyyaml==6.0.1             # Configuración YAML
+
+# Web Dashboard
+flask==3.0.0              # Framework web
+flask-socketio==5.3.5     # WebSocket para tiempo real
+python-socketio==5.10.0   # Cliente/servidor Socket.IO
+
+# Base de Datos (SQLite incluido en Python)
+# Para PostgreSQL (opcional):
+# psycopg2-binary==2.9.9
+
+# Utilidades
+python-dateutil==2.8.2    # Manejo de fechas
+
+# Testing (opcional)
+pytest==7.4.3
+pytest-cov==4.1.0
+
+# Logging mejorado (opcional)
+colorlog==6.8.0
+
+# Para exportación de reportes (opcional)
+# pandas==2.1.4
+# openpyxl==3.1.2
+
+# Para notificaciones email (opcional)
+# sendgrid==6.11.0
+
+# Para integración con Cloud (opcional)
+# boto3==1.34.0              # AWS SDK
+# azure-storage-blob==12.19.0  # Azure Storage
+# google-cloud-storage==2.14.0  # Google Cloud Storage
+
+# Security
+cryptography==41.0.7      # Para encriptación de datos sensibles
+
+# Performance
+ujson==5.9.0              # JSON parser más rápido (opcional)

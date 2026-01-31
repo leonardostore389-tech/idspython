@@ -1,0 +1,68 @@
+# Configuración del Sistema de Detección de Intrusos
+# Network Intrusion Detection System Configuration
+
+# Configuración de captura de paquetes
+capture:
+  interface: eth0              # Interfaz de red a monitorear (eth0, wlan0, lo, etc.)
+  bpf_filter: ""               # Filtro BPF opcional (ej: "tcp port 80")
+  packet_count: 0              # 0 = captura infinita, >0 = número de paquetes
+
+# Configuración del motor de detección
+detection:
+  # Umbrales de detección
+  port_scan_threshold: 10           # Número de puertos para considerar port scan
+  port_scan_time_window: 60         # Ventana de tiempo en segundos
+  
+  ddos_threshold: 1000              # Número de paquetes para detectar DDoS
+  ddos_time_window: 10              # Ventana de tiempo en segundos
+  
+  brute_force_threshold: 5          # Intentos fallidos para detectar fuerza bruta
+  brute_force_time_window: 300      # Ventana de tiempo en segundos
+
+# Configuración de alertas
+alerts:
+  log_file: logs/alerts.log         # Archivo de log de alertas
+  enable_console: true              # Mostrar alertas en consola
+  enable_file: true                 # Guardar alertas en archivo
+  enable_email: false               # Enviar notificaciones por email
+  min_severity: LOW                 # Nivel mínimo de severidad (LOW, MEDIUM, HIGH, CRITICAL)
+  
+  # Configuración de email (si enable_email: true)
+  email:
+    smtp_server: smtp.gmail.com
+    smtp_port: 587
+    sender: your-email@gmail.com
+    password: your-password
+    recipients:
+      - admin@example.com
+
+# Configuración de base de datos
+database:
+  path: data/ids.db                 # Ruta a la base de datos SQLite
+
+# Configuración de logging
+logging:
+  level: INFO                       # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  file: logs/ids.log                # Archivo de log del sistema
+  max_bytes: 10485760               # Tamaño máximo del archivo (10MB)
+  backup_count: 5                   # Número de backups a mantener
+
+# Configuración del dashboard web
+web_dashboard:
+  enabled: true
+  host: 0.0.0.0
+  port: 5000
+  debug: false
+  
+# Configuración de respuestas automáticas
+auto_response:
+  enabled: false                    # Habilitar respuestas automáticas
+  block_on_critical: true           # Bloquear IPs en alertas CRITICAL
+  block_duration: 24                # Duración del bloqueo en horas
+  
+# Configuración de exportación
+export:
+  auto_export: false                # Exportar reportes automáticamente
+  export_interval: 86400            # Intervalo en segundos (24h)
+  export_format: json               # json, csv
+  export_path: exports/

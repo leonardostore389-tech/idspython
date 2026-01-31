@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IDS Dashboard - Sistema de Detección de Intrusos</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Socket.IO -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --success-color: #27ae60;
+            --info-color: #3498db;
+        }
+        
+        body {
+            background-color: #ecf0f1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), #34495e) !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card {
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card.critical {
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            color: white;
+        }
+        
+        .stat-card.high {
+            background: linear-gradient(135deg, #d35400, #e67e22);
+            color: white;
+        }
+        
+        .stat-card.medium {
+            background: linear-gradient(135deg, #f39c12, #f1c40f);
+            color: white;
+        }
+        
+        .stat-card.low {
+            background: linear-gradient(135deg, #16a085, #1abc9c);
+            color: white;
+        }
+        
+        .stat-card.info {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            color: white;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .alert-item {
+            background: white;
+            border-left: 4px solid;
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .alert-item.CRITICAL {
+            border-left-color: #e74c3c;
+        }
+        
+        .alert-item.HIGH {
+            border-left-color: #e67e22;
+        }
+        
+        .alert-item.MEDIUM {
+            border-left-color: #f1c40f;
+        }
+        
+        .alert-item.LOW {
+            border-left-color: #1abc9c;
+        }
+        
+        .badge-severity {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-indicator.active {
+            background-color: #27ae60;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .threat-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            margin: 2px;
+        }
+        
+        .scrollable-alerts {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .scrollable-alerts::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .scrollable-alerts::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .scrollable-alerts::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        
+        .scrollable-alerts::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-shield-alt"></i> Sistema de Detección de Intrusos (IDS)
+            </span>
+            <div class="text-white">
+                <span class="status-indicator active"></span>
+                <span id="status-text">Sistema Activo</span>
+                <span class="ms-3"><i class="far fa-clock"></i> <span id="current-time"></span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <!-- Statistics Cards Row -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-card critical">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                    <div class="stat-number" id="critical-count">0</div>
+                    <div class="stat-label">Alertas Críticas (24h)</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card high">
+                    <i class="fas fa-exclamation-circle fa-2x mb-2"></i>
+                    <div class="stat-number" id="high-count">0</div>
+                    <div class="stat-label">Alertas Altas (24h)</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card medium">
+                    <i class="fas fa-info-circle fa-2x mb-2"></i>
+                    <div class="stat-number" id="total-alerts">0</div>
+                    <div class="stat-label">Total de Alertas (24h)</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card low">
+                    <i class="fas fa-ban fa-2x mb-2"></i>
+                    <div class="stat-number" id="blocked-ips">0</div>
+                    <div class="stat-label">IPs Bloqueadas</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row mt-4">
+            <div class="col-md-8">
+                <div class="chart-container">
+                    <h5><i class="fas fa-chart-line"></i> Línea de Tiempo de Amenazas</h5>
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="chart-container">
+                    <h5><i class="fas fa-chart-pie"></i> Amenazas por Severidad</h5>
+                    <canvas id="severityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Threat Types and Top Sources Row -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <h5><i class="fas fa-bug"></i> Tipos de Amenazas</h5>
+                    <canvas id="threatTypesChart"></canvas>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <h5><i class="fas fa-network-wired"></i> Top IPs Origen</h5>
+                    <canvas id="topSourcesChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Alerts -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="chart-container">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5><i class="fas fa-bell"></i> Alertas Recientes</h5>
+                        <div>
+                            <button class="btn btn-sm btn-outline-primary" onclick="loadAlerts()">
+                                <i class="fas fa-sync-alt"></i> Actualizar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="scrollable-alerts" id="alerts-container">
+                        <p class="text-center text-muted">Cargando alertas...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Socket.IO connection
+        const socket = io();
+        
+        // Variables globales para los gráficos
+        let timelineChart, severityChart, threatTypesChart, topSourcesChart;
+        
+        // Actualizar reloj
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleString('es-ES');
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+        
+        // Cargar estadísticas
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    const data = result.data.last_24h;
+                    
+                    // Actualizar tarjetas de estadísticas
+                    document.getElementById('critical-count').textContent = data.severities.CRITICAL;
+                    document.getElementById('high-count').textContent = data.severities.HIGH;
+                    document.getElementById('total-alerts').textContent = data.total_alerts;
+                    document.getElementById('blocked-ips').textContent = result.data.blocked_ips;
+                }
+            } catch (error) {
+                console.error('Error cargando estadísticas:', error);
+            }
+        }
+        
+        // Cargar alertas recientes
+        async function loadAlerts() {
+            try {
+                const response = await fetch('/api/alerts?limit=20');
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    const container = document.getElementById('alerts-container');
+                    container.innerHTML = '';
+                    
+                    if (result.data.length === 0) {
+                        container.innerHTML = '<p class="text-center text-muted">No hay alertas recientes</p>';
+                        return;
+                    }
+                    
+                    result.data.forEach(alert => {
+                        const alertDiv = document.createElement('div');
+                        alertDiv.className = `alert-item ${alert.severity}`;
+                        
+                        const severityColors = {
+                            'CRITICAL': 'bg-danger',
+                            'HIGH': 'bg-warning',
+                            'MEDIUM': 'bg-info',
+                            'LOW': 'bg-success'
+                        };
+                        
+                        alertDiv.innerHTML = `
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <span class="badge ${severityColors[alert.severity]} badge-severity">
+                                        ${alert.severity}
+                                    </span>
+                                    <strong>${alert.threat_type}</strong>
+                                    <p class="mb-1">${alert.description}</p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-network-wired"></i> ${alert.source_ip} → ${alert.destination_ip}
+                                        | <i class="fas fa-globe"></i> ${alert.protocol}
+                                        ${alert.dst_port ? `| Puerto: ${alert.dst_port}` : ''}
+                                    </small>
+                                </div>
+                                <div>
+                                    <small class="text-muted">
+                                        ${new Date(alert.timestamp).toLocaleString('es-ES')}
+                                    </small>
+                                </div>
+                            </div>
+                        `;
+                        
+                        container.appendChild(alertDiv);
+                    });
+                }
+            } catch (error) {
+                console.error('Error cargando alertas:', error);
+            }
+        }
+        
+        // Cargar línea de tiempo
+        async function loadTimeline() {
+            try {
+                const response = await fetch('/api/threats/timeline?time_range=24h');
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    const labels = result.data.map(d => d.timestamp.substring(11, 16));
+                    const counts = result.data.map(d => d.count);
+                    
+                    if (timelineChart) {
+                        timelineChart.destroy();
+                    }
+                    
+                    const ctx = document.getElementById('timelineChart').getContext('2d');
+                    timelineChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Amenazas Detectadas',
+                                data: counts,
+                                borderColor: '#e74c3c',
+                                backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error cargando timeline:', error);
+            }
+        }
+        
+        // Cargar gráfico de severidad
+        async function loadSeverityChart() {
+            try {
+                const response = await fetch('/api/threats/by-severity?time_range=24h');
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    const data = result.data;
+                    
+                    if (severityChart) {
+                        severityChart.destroy();
+                    }
+                    
+                    const ctx = document.getElementById('severityChart').getContext('2d');
+                    severityChart = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Crítico', 'Alto', 'Medio', 'Bajo'],
+                            datasets: [{
+                                data: [data.CRITICAL, data.HIGH, data.MEDIUM, data.LOW],
+                                backgroundColor: ['#e74c3c', '#e67e22', '#f1c40f', '#1abc9c']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error cargando gráfico de severidad:', error);
+            }
+        }
+        
+        // Cargar tipos de amenazas
+        async function loadThreatTypes() {
+            try {
+                const response = await fetch('/api/threats/by-type?time_range=24h');
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    const labels = result.data.slice(0, 8).map(d => d.type);
+                    const counts = result.data.slice(0, 8).map(d => d.count);
+                    
+                    if (threatTypesChart) {
+                        threatTypesChart.destroy();
+                    }
+                    
+                    const ctx = document.getElementById('threatTypesChart').getContext('2d');
+                    threatTypesChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Cantidad',
+                                data: counts,
+                                backgroundColor: '#3498db'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            indexAxis: 'y',
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error cargando tipos de amenazas:', error);
+            }
+        }
+        
+        // Cargar top IPs
+        async function loadTopSources() {
+            try {
+                const response = await fetch('/api/top-sources?time_range=24h&limit=10');
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    const labels = result.data.map(d => d.ip);
+                    const counts = result.data.map(d => d.count);
+                    
+                    if (topSourcesChart) {
+                        topSourcesChart.destroy();
+                    }
+                    
+                    const ctx = document.getElementById('topSourcesChart').getContext('2d');
+                    topSourcesChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Alertas',
+                                data: counts,
+                                backgroundColor: '#e67e22'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            indexAxis: 'y',
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error cargando top sources:', error);
+            }
+        }
+        
+        // Cargar todos los datos
+        function loadAllData() {
+            loadStats();
+            loadAlerts();
+            loadTimeline();
+            loadSeverityChart();
+            loadThreatTypes();
+            loadTopSources();
+        }
+        
+        // Socket.IO eventos
+        socket.on('connect', function() {
+            console.log('Conectado al servidor');
+        });
+        
+        socket.on('new_alerts', function(data) {
+            console.log('Nuevas alertas recibidas:', data.count);
+            loadAlerts();
+            loadStats();
+        });
+        
+        socket.on('stats_update', function(data) {
+            console.log('Estadísticas actualizadas');
+            loadStats();
+        });
+        
+        // Cargar datos al iniciar
+        loadAllData();
+        
+        // Actualizar automáticamente cada 30 segundos
+        setInterval(loadAllData, 30000);
+    </script>
+</body>
+</html>

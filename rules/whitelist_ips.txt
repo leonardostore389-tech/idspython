@@ -1,0 +1,21 @@
+# Whitelist de IPs confiables
+# Estas IPs NO serán analizadas por el IDS
+
+# Localhost
+127.0.0.1
+::1
+
+# Redes internas (ajustar según tu red)
+# 192.168.1.0/24
+# 10.0.0.0/8
+
+# Servidores de confianza
+# Agregar IPs de tus servidores legítimos
+
+# Servicios de monitoreo
+# Agregar IPs de servicios de uptime monitoring
+
+# Notas:
+# - Una IP por línea
+# - Soporta notación CIDR para rangos
+# - Las líneas que comienzan con # son comentarios

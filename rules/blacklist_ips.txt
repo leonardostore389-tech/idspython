@@ -1,0 +1,22 @@
+# Blacklist de IPs conocidas como maliciosas
+# Actualizar regularmente con fuentes de threat intelligence
+
+# Ejemplo de IPs maliciosas (reemplazar con IPs reales de threat feeds)
+# 192.0.2.1
+# 198.51.100.42
+# 203.0.113.100
+
+# Rangos de Tor exit nodes (opcional, si quieres bloquear Tor)
+# Ver: https://check.torproject.org/exit-addresses
+
+# Botnets conocidos
+# Insertar IPs de botnets activos
+
+# Scanners maliciosos identificados
+# Agregar IPs que constantemente escanean tu red
+
+# Notas:
+# - Una IP por línea
+# - Las líneas que comienzan con # son comentarios
+# - Actualizar esta lista regularmente
+# - Considerar usar APIs de threat intelligence para actualizaciones automáticas
